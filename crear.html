@@ -146,6 +146,18 @@ button:hover,.btn:hover{border-color:var(--accent)}
 .sheet .foot{margin-top:26px;font-size:.72rem;color:#7a7a7a;text-align:center}
 .sheet .ph{color:var(--err);background:var(--err-bg)}
 .sheet p{margin:0 0 8px}
+/* Seguimiento del cobro */
+.hist{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px 14px}
+.hist summary{cursor:pointer;font-family:var(--display);font-weight:600;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hist summary small{font-family:var(--body);font-weight:600;color:var(--accent)}
+.hist table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:8px}
+.hist td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+.hist td.v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hist select{font-size:.82rem;padding:4px 6px;min-height:0;width:auto}
+.hist .x{min-height:0;padding:2px 8px;border:0;background:none;color:var(--muted)}
+.hist .st-Pagada{color:var(--accent);font-weight:600}.hist .st-Devuelta{color:var(--err);font-weight:600}
+.sheet .inf{margin-top:28px;padding-top:16px;border-top:2px dashed #c9c9c9}
+.sheet .inf ol,.sheet .inf ul{margin:4px 0 10px;padding-left:20px}
 /* Revisión antes de enviar */
 .rev{border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:10px;background:var(--surface);padding:12px 14px;display:grid;gap:8px}
 .rev-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -270,6 +282,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 28px;color:var(--muted);f
           <p class="hint">Marca solo las que apliquen a tu caso. Si tienes dudas, confírmalo con tu contador o con quien te paga.</p>
         </div>
         <div id="retBox"></div>
+        <div id="infBox" style="display:grid;gap:10px" hidden></div>
       </fieldset>
 
       <fieldset>
@@ -301,13 +314,18 @@ footer{border-top:1px solid var(--line);padding:16px 0 28px;color:var(--muted);f
         <button type="button" id="copy">Copiar texto</button>
         <button type="button" class="nextb" id="next" title="Conserva tus datos y los del cliente, y cambia el número y la fecha">Siguiente número →</button>
       </div>
+      <details class="hist" id="hist" hidden>
+        <summary><span>Mis cuentas de cobro</span><small id="histSum"></small></summary>
+        <div id="histBody"></div>
+        <p class="hint" style="margin-top:8px">Se guardan solo en este dispositivo cuando descargas o envías una cuenta. Cambia el estado cuando la radiques, te la devuelvan o te paguen.</p>
+      </details>
       <details class="neto" id="neto">
-        <summary>¿Cuánto te queda después de la seguridad social?</summary>
+        <summary>¿Cuánto te queda después de seguridad social y retención?</summary>
         <div id="netoBody"></div>
         <label>Clase de riesgo ARL
           <select id="arl"><option value="0.00522">Clase I (oficina, la mayoría)</option><option value="0.01044">Clase II</option><option value="0.02436">Clase III</option><option value="0.0435">Clase IV</option><option value="0.0696">Clase V</option><option value="0">No cotizo ARL</option></select>
         </label>
-        <p class="hint">Estimado para 2026 con un salario mínimo de $ 1.750.905, base del 40 % del valor mensual (mínimo 1 y máximo 25 salarios mínimos), salud 12,5 %, pensión 16 % y fondo de solidaridad desde 4 salarios mínimos. No incluye la retención en la fuente que pueda aplicar quien te paga. Confírmalo al liquidar tu planilla.</p>
+        <p class="hint">Estimado para 2026 con un salario mínimo de $ 1.750.905, base del 40 % del valor mensual (mínimo 1 y máximo 25 salarios mínimos), salud 12,5 %, pensión 16 % y fondo de solidaridad desde 4 salarios mínimos. La retención es un estimado según la nota de retención que elijas (si no eliges, usamos la tabla del artículo 383): la calcula quien te paga. Confírmalo al liquidar tu planilla.</p>
       </details>
       <div class="pro" id="proPanel">
         <h3>Cuenta Lista Pro, próximamente</h3>
@@ -382,6 +400,7 @@ const DECL = {
 const DJ0 = { on:true, residente:'si', declarante:'', iva:'no', aportes:'', planilla:'', perPlanilla:'', ibc:0, dependientes:'no', vivienda:'no', viviendaV:0, prepagada:'no', prepagadaV:0, voluntarios:'no', voluntariosV:0, mayor:'no', pct:'' };
 const RN0 = { on:false, ret:'', concepto:'honorarios', parcial:false, totalContrato:0 };
 const ENT0 = { tipoDoc:'C.C.', lugarExp:'', dir:'', ciiu:'', entDir:'', entCiudad:'' };
+const INF0 = { on:false, actividades:'', evidencias:'', supervisor:'' };
 const hoy = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
 const EJEMPLO = { ejemplo:true, eTipoP:'natural', cTipoP:'empresa', fact:'', eRep:'', eNombre:'Mariana Torres Ruiz', eDoc:'1.000.000.000', eCiudad:'Bogotá D.C.', eTel:'300 000 0000', eEmail:'mariana@ejemplo.co',
   cNombre:'Comercializadora Ejemplo S.A.S.', cDoc:'900.000.000-5', clase:'servicios', num:'011', fecha:hoy(), nota:'',
@@ -392,7 +411,7 @@ const VACIO = { ejemplo:false, eTipoP:'natural', cTipoP:'empresa', fact:'', eRep
 
 function normal(s){ if (!s) return s; if (!TIPOS[s.clase]) s.clase = 'servicios';
   s.eTipoP = s.eTipoP === 'empresa' ? 'empresa' : 'natural'; s.cTipoP = s.cTipoP === 'natural' ? 'natural' : 'empresa'; s.fact = s.fact || ''; s.eRep = s.eRep || ''; s.x = s.x || {}; s.adj = s.adj || {}; delete s.d383;
-  s.dj = Object.assign({}, DJ0, s.dj || {}); s.rn = Object.assign({}, RN0, s.rn || {}); s.ent = Object.assign({}, ENT0, s.ent || {});
+  s.dj = Object.assign({}, DJ0, s.dj || {}); s.rn = Object.assign({}, RN0, s.rn || {}); s.ent = Object.assign({}, ENT0, s.ent || {}); s.inf = Object.assign({}, INF0, s.inf || {});
   s.items = (s.items && s.items.length ? s.items : [{d:'',v:0}]).map(i => ({ d:i.d||'', q:i.q===undefined?1:i.q, v:i.v||0 })); return s; }
 let S = normal(load()) || normal(JSON.parse(JSON.stringify(EJEMPLO)));
 /* Llegada desde una página de modelo: ?tipo=arriendo abre ese tipo con su ejemplo. */
@@ -496,6 +515,97 @@ function declaracion(){
   return P;
 }
 const segTxt = p => p.map(x => x.t).join('');
+
+/* ===== Periodo del mes siguiente ===== */
+const diasMes = (y, m) => new Date(y, m + 1, 0).getDate();
+function avanzarPeriodo(txt){
+  const t = (txt || '').trim(); if (!t) return t;
+  const pm = mesDe(t); if (!pm) return t;
+  let m = pm.m + 1, y = pm.y || anioDe(); if (m > 11) { m = 0; y++; }
+  if (/^1\s+al\s+\d{1,2}\s+de\s+/i.test(t)) return '1 al ' + diasMes(y, m) + ' de ' + MES[m] + ' de ' + y;
+  let out = t.replace(new RegExp(MES[pm.m], 'i'), w => w[0] === w[0].toUpperCase() ? MES[m][0].toUpperCase() + MES[m].slice(1) : MES[m]);
+  if (pm.y) out = out.replace(String(pm.y), String(y)); else if (m === 0) out += ' de ' + y;
+  return out;
+}
+
+/* ===== Retención estimada (para «¿Cuánto te queda?») ===== */
+function retEstimada(t, oblig){
+  const r = S.rn.ret, u = ultimo(UVT, anioDe());
+  if (r === 'rst') return { v:0, txt:'Régimen Simple: no te retienen renta.' };
+  if (r === '392') { const serv = S.rn.concepto === 'servicios', pct = serv ? (S.dj.declarante === 'si' ? 0.04 : 0.06) : 0.10;
+    return { v: Math.round(t * pct), txt:'Tarifa de ' + Math.round(pct * 100) + ' % por ' + (serv ? 'servicios' : 'honorarios') + ' (art. 392).' }; }
+  const neto = t - oblig, dep = S.dj.dependientes === 'si' ? Math.min(t * 0.1, 32 * u) : 0;
+  const exenta = Math.min((neto - dep) * 0.25, 790 * u / 12), benef = Math.min(dep + exenta, neto * 0.4, 1340 * u / 12);
+  const B = (neto - benef) / u; let R = 0;
+  if (B > 2300) R = (B - 2300) * 0.39 + 770; else if (B > 945) R = (B - 945) * 0.37 + 268; else if (B > 640) R = (B - 640) * 0.35 + 162;
+  else if (B > 360) R = (B - 360) * 0.33 + 69; else if (B > 150) R = (B - 150) * 0.28 + 10; else if (B > 95) R = (B - 95) * 0.19;
+  return { v: Math.round(R * u), txt: 'Tabla del art. 383, con el 25 % exento' + (r === '383' ? '.' : ' (no elegiste nota de retención).') };
+}
+
+/* ===== Fecha de pago de la PILA según los dos últimos dígitos del documento (Decreto 1990 de 2016) ===== */
+function festivosCO(y){
+  const f = new Set(), k = d => d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(), add = (m, d) => f.add(k(new Date(y, m, d)));
+  const lunes = (m, d) => { const x = new Date(y, m, d); const w = x.getDay(); if (w !== 1) x.setDate(x.getDate() + ((8 - w) % 7)); f.add(k(x)); };
+  add(0, 1); add(4, 1); add(6, 20); add(7, 7); add(11, 8); add(11, 25);
+  [[0, 6], [2, 19], [5, 29], [7, 15], [9, 12], [10, 1], [10, 11]].forEach(([m, d]) => lunes(m, d));
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, g = Math.floor((b + 8) / 25), h = Math.floor((b - g + 1) / 3),
+    i = (19 * a + b - d - h + 15) % 30, j = Math.floor(c / 4), l = c % 4, mm = (32 + 2 * e + 2 * j - i - l) % 7, q = Math.floor((a + 11 * i + 22 * mm) / 451),
+    mes = Math.floor((i + mm - 7 * q + 114) / 31) - 1, dia = ((i + mm - 7 * q + 114) % 31) + 1, pas = new Date(y, mes, dia);
+  const rel = n => { const x = new Date(pas); x.setDate(x.getDate() + n); f.add(k(x)); };
+  rel(-3); rel(-2); rel(43); rel(64); rel(71);
+  return { es: dt => f.has(k(dt)) };
+}
+function fechaPila(doc){
+  const dg = String(doc || '').replace(/\D/g, ''); if (dg.length < 2) return null;
+  const n = Number(dg.slice(-2)), T = [7,14,21,28,35,42,49,56,63,69,75,81,87,93,99], habil = T.findIndex(x => n <= x) + 2;
+  const enMes = (y, m) => { const fe = festivosCO(y); let c = 0; for (let d = 1; d <= diasMes(y, m); d++) { const dt = new Date(y, m, d), w = dt.getDay(); if (w && w !== 6 && !fe.es(dt) && ++c === habil) return dt; } return null; };
+  const h = new Date(); h.setHours(0, 0, 0, 0); let y = h.getFullYear(), m = h.getMonth(), dt = enMes(y, m);
+  if (!dt || dt < h) { m++; if (m > 11) { m = 0; y++; } dt = enMes(y, m); }
+  return { dt, habil, dig: dg.slice(-2) };
+}
+
+/* ===== Paquete para radicar: informe de actividades ===== */
+const lineas = t => String(t || '').split(/\n+/).map(x => x.replace(/^\s*[-•*\d.)]+\s*/, '').trim()).filter(Boolean);
+const tieneInforme = () => TIPOS[S.clase].adj.some(a => /informe/i.test(a)) && S.eTipoP !== 'empresa';
+const infOn = () => tieneInforme() && S.inf.on;
+function informe(){
+  if (!infOn()) return null;
+  const T = TIPOS[S.clase], sup = (S.clase === 'estado' ? S.x.supervisor : S.inf.supervisor) || '';
+  const datos = [['Contratista', S.eNombre], ['Documento', (esEnt() ? S.ent.tipoDoc : 'C.C.') + ' ' + S.eDoc], ['Entidad contratante', S.cNombre + (S.cDoc ? ' · NIT ' + S.cDoc : '')],
+    ['Contrato N.º', S.x.contrato], ['Objeto', S.x.objeto], ['Periodo', S.x.periodo], ['Pago N.º', S.x.pago]].filter(d => (d[1] || '').trim());
+  return { titulo: 'INFORME DE ACTIVIDADES', datos, actividades: lineas(S.inf.actividades), evidencias: lineas(S.inf.evidencias),
+    soportes: T.adj.map(a => [a, !!S.adj[a]]), supervisor: sup.trim() };
+}
+function drawInforme(){
+  const box = $('infBox'); box.hidden = !tieneInforme(); if (box.hidden) { box.innerHTML = ''; return; }
+  const i = S.inf;
+  let h = '<label class="check"><input type="checkbox" data-inf="on"' + (i.on ? ' checked' : '') + '><span><strong>Paquete para radicar:</strong> agrega el informe de actividades y la lista de soportes en el mismo PDF. <span class="pill" style="margin-left:4px">Nuevo</span></span></label>';
+  if (i.on) {
+    h += '<label>Actividades realizadas en el periodo (una por línea)<textarea id="inf-actividades" data-inf="actividades" rows="5" placeholder="Acompañé 12 visitas domiciliarias del programa&#10;Elaboré el informe de seguimiento de octubre">' + esc(i.actividades) + '</textarea></label>';
+    h += '<label>Evidencias o productos entregados (opcional, una por línea)<textarea data-inf="evidencias" rows="3" placeholder="Listas de asistencia&#10;Registro fotográfico">' + esc(i.evidencias) + '</textarea></label>';
+    if (S.clase !== 'estado') h += '<label>Supervisor del contrato (para el visto bueno)<input type="text" id="inf-supervisor" data-inf="supervisor" value="' + esc(i.supervisor) + '"></label>';
+  }
+  box.innerHTML = h;
+}
+
+/* ===== Seguimiento del cobro ===== */
+const HKEY = KEY + '.hist', ESTADOS = ['Enviada', 'Radicada', 'Devuelta', 'Pagada'];
+let HIST = (() => { try { return JSON.parse(localStorage.getItem(HKEY) || '[]'); } catch (e) { return []; } })();
+function guardarHist(){ try { localStorage.setItem(HKEY, JSON.stringify(HIST)); } catch (e) {} }
+function registrar(){
+  if (S.ejemplo) return; const id = (S.num || '001') + '|' + (S.cNombre || '').trim().toLowerCase();
+  const e = HIST.find(h => h.id === id), d = { id, num: S.num || '001', cliente: S.cNombre.trim(), valor: total(), fecha: S.fecha, periodo: (S.x.periodo || '').trim(), tipo: S.clase };
+  if (e) Object.assign(e, d); else HIST.unshift(Object.assign(d, { estado: 'Enviada', cambio: hoy() }));
+  HIST = HIST.slice(0, 60); guardarHist(); renderHist();
+}
+function renderHist(){
+  const box = $('hist'); if (!box) return; box.hidden = !HIST.length; if (!HIST.length) return;
+  const deben = HIST.filter(h => h.estado !== 'Pagada').reduce((a, h) => a + (h.valor || 0), 0);
+  $('histSum').textContent = deben ? 'Te deben ' + cop(deben) : 'Todo pagado';
+  $('histBody').innerHTML = '<table>' + HIST.map((h, i) => '<tr><td>N.º ' + esc(h.num) + '<br><small class="hint">' + esc(h.cliente || '') + (h.periodo ? ' · ' + esc(h.periodo) : '') + '</small></td><td class="v">' + cop(h.valor) + '</td><td><select data-h="' + i + '" class="st-' + h.estado + '" aria-label="Estado de la cuenta ' + esc(h.num) + '">' + ESTADOS.map(s => '<option' + (s === h.estado ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></td><td><button type="button" class="x" data-hx="' + i + '" aria-label="Quitar la cuenta ' + esc(h.num) + ' del historial">✕</button></td></tr>').join('') + '</table>' +
+    (HIST.some(h => h.estado === 'Devuelta') ? '<p class="hint" style="margin-top:6px">¿Te devolvieron una? Ábrela con sus datos, corrige lo que marca la «Revisión antes de enviar» y vuelve a descargarla.</p>' : '');
+}
+
 const segHTML = p => p.map(x => { const t = esc(x.t); return x.ph ? '<span class="ph">' + t + '</span>' : (x.b ? '<strong>' + t + '</strong>' : t); }).join('');
 
 function modelo(){
@@ -548,6 +658,12 @@ function render(){
   if (m.pago) h += '<p style="margin-top:12px"><strong>Favor consignar en:</strong> ' + esc(m.pago) + '</p>';
   if (m.decl.length) h += '<div class="' + (m.djTitle ? 'dj' : '') + '" style="margin-top:12px">' + (m.djTitle ? '<h3>' + m.djTitle + '</h3>' : '') + m.decl.map(p => '<p>' + segHTML(p) + '</p>').join('') + '</div>';
   h += '<p style="margin-top:14px">Cordialmente,</p><div class="sign' + (m.firmaImg ? ' has' : '') + '">' + (m.firmaImg ? '<img class="sigimg" alt="Firma" src="' + m.firmaImg + '">' : '') + '<p class="big">' + esc(m.firma || '') + '</p>' + (m.firmaRol ? '<p>' + esc(m.firmaRol) + '</p>' : '') + (m.emisorDoc ? '<p>' + m.emLbl + ' ' + esc(m.emisorDoc) + '</p>' : '') + (m.contacto ? '<p>' + esc(m.contacto) + '</p>' : '') + '</div>';
+  const inf = informe();
+  if (inf) h += '<div class="inf"><h2>' + inf.titulo + '</h2>' + inf.datos.map(d => '<p style="margin:0 0 2px"><strong>' + esc(d[0]) + ':</strong> ' + esc(d[1]) + '</p>').join('') +
+    '<p style="margin-top:10px"><strong>Actividades realizadas:</strong></p>' + (inf.actividades.length ? '<ol>' + inf.actividades.map(a => '<li>' + esc(a) + '</li>').join('') + '</ol>' : '<p><span class="ph">[tus actividades]</span></p>') +
+    (inf.evidencias.length ? '<p><strong>Evidencias:</strong></p><ul>' + inf.evidencias.map(a => '<li>' + esc(a) + '</li>').join('') + '</ul>' : '') +
+    '<p><strong>Soportes que se adjuntan:</strong></p><ul>' + inf.soportes.map(x => '<li>' + (x[1] ? '[X] ' : '[ ] ') + esc(x[0]) + '</li>').join('') + '</ul>' +
+    '<p style="margin-top:18px">Firma del contratista: ' + esc(S.eNombre || '') + '</p><p>Vo. Bo. Supervisor: ' + esc(inf.supervisor || '______________________') + '</p></div>';
   h += '<p class="foot">Generado con Cuenta Lista · Tu cuenta de cobro, lista en minutos · cuentalista.vercel.app</p>';
   $('sheet').innerHTML = h;
   $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(texto());
@@ -567,6 +683,9 @@ function texto(){
   if (m.pago) L.push('', 'Favor consignar en: ' + m.pago);
   if (m.decl.length) { L.push(''); if (m.djTitle) L.push(m.djTitle, ''); L.push(...m.decl.map(segTxt)); }
   L.push('', 'Cordialmente,', m.firma); if (m.firmaRol) L.push(m.firmaRol); if (m.contacto) L.push(m.contacto);
+  const inf = informe();
+  if (inf) { L.push('', '----------', inf.titulo, ''); inf.datos.forEach(d => L.push(d[0] + ': ' + d[1])); L.push('', 'Actividades realizadas:'); inf.actividades.forEach((a, i) => L.push((i + 1) + '. ' + a));
+    if (inf.evidencias.length) { L.push('', 'Evidencias:'); inf.evidencias.forEach(a => L.push('- ' + a)); } L.push('', 'Soportes que se adjuntan:'); inf.soportes.forEach(x => L.push((x[1] ? '[X] ' : '[ ] ') + x[0])); L.push('', 'Vo. Bo. Supervisor: ' + (inf.supervisor || '')); }
   L.push('', 'Generado con Cuenta Lista · Tu cuenta de cobro, lista en minutos · cuentalista.vercel.app');
   return L.join('\n');
 }
@@ -574,7 +693,7 @@ function texto(){
 function buildPDF(){
   const m = modelo(), doc = new window.jspdf.jsPDF({ unit:'mm', format:'letter' });
   const W = 215.9, M = 25, cw = W - 2*M; let y = 30;
-  const brk = h => { if (y + h > 256) { doc.addPage(); y = 25; } };
+  const brk = h => { if (y + h > 260) { doc.addPage(); y = 25; } };
   const P = (t, o = {}) => { const s = o.s || 11; doc.setFont('helvetica', o.b ? 'bold' : 'normal'); doc.setFontSize(s); doc.setTextColor(o.gray ? 120 : 20);
     const lines = doc.splitTextToSize(String(t), o.w || cw), x = o.c ? W/2 : (o.r ? W - M : M);
     if (!o.nobrk) brk(lines.length * s * 0.45);
@@ -602,14 +721,29 @@ function buildPDF(){
   if (m.anexos.length) P('Anexos: ' + m.anexos.join(', ') + '.');
   if (m.pago) { y += 4; P('Favor consignar en: ' + m.pago); }
   if (m.decl.length) { y += 4; if (m.djTitle) { brk(20); P(m.djTitle, { c:true, b:true, s:11.5, g:5 }); } m.decl.forEach(p => R(p, { s: m.djTitle ? 10 : 11 })); }
-  y += 6; brk(48);
+  y += 6;
+  /* La firma va completa en una página: si no cabe, se acerca o pasa a la siguiente. */
+  const pie = 5 * (1 + (m.firmaRol ? 1 : 0) + (m.emisorDoc ? 1 : 0) + (m.contacto ? 1 : 0)), alto = (m.firmaImg ? 25 : 22) + 5 + pie;
+  if (y + alto > 260) { if (y + alto - 8 <= 260) y -= 4; else { doc.addPage(); y = 25; } }
   if (m.firmaImg) {
-    P('Cordialmente,', { g:2 });
+    P('Cordialmente,', { g:2, nobrk:true });
     const h = 18, w = Math.min(65, h * m.firmaR);
     try { doc.addImage(m.firmaImg, 'PNG', M, y, w, h); } catch (e) {}
     y += h + 5;
-  } else P('Cordialmente,', { g:22 });
-  doc.line(M, y - 5, M + 75, y - 5); P(m.firma, { b:true }); if (m.firmaRol) P(m.firmaRol); if (m.emisorDoc) P(m.emLbl + ' ' + m.emisorDoc); if (m.contacto) P(m.contacto);
+  } else P('Cordialmente,', { g: y + alto > 256 ? 16 : 22, nobrk:true });
+  doc.line(M, y - 5, M + 75, y - 5); P(m.firma, { b:true, nobrk:true }); if (m.firmaRol) P(m.firmaRol, { nobrk:true }); if (m.emisorDoc) P(m.emLbl + ' ' + m.emisorDoc, { nobrk:true }); if (m.contacto) P(m.contacto, { nobrk:true });
+  const inf = informe();
+  if (inf) {
+    doc.addPage(); y = 25; P(inf.titulo, { c:true, b:true, s:14, g:8 });
+    inf.datos.forEach(d => R([{ t:d[0] + ': ', b:true }, { t:String(d[1]) }], { s:10.5, g:1 })); y += 5;
+    P('Actividades realizadas:', { b:true, g:2 }); (inf.actividades.length ? inf.actividades : ['']).forEach((a, i) => P((i + 1) + '. ' + a, { s:10.5, g:1.5 })); y += 4;
+    if (inf.evidencias.length) { P('Evidencias:', { b:true, g:2 }); inf.evidencias.forEach(a => P('- ' + a, { s:10.5, g:1.5 })); y += 4; }
+    P('Soportes que se adjuntan:', { b:true, g:2 }); inf.soportes.forEach(x => P((x[1] ? '[X] ' : '[ ] ') + x[0], { s:10.5, g:1.5 }));
+    y += 14; brk(40); const y0 = y;
+    if (m.firmaImg) { try { doc.addImage(m.firmaImg, 'PNG', M, y - 16, Math.min(55, 15 * m.firmaR), 15); } catch (e) {} }
+    doc.line(M, y, M + 70, y); doc.line(W - M - 70, y, W - M, y); y += 5;
+    P(S.eNombre, { b:true, s:10, g:0 }); y = y0 + 5; P('Vo. Bo. ' + (inf.supervisor || 'Supervisor del contrato'), { b:true, s:10, r:true, g:0 }); y += 4; P('Contratista', { s:9, g:0 }); y -= 4.5; P('Supervisor', { s:9, r:true });
+  }
   const np = doc.getNumberOfPages();
   for (let i = 1; i <= np; i++) { doc.setPage(i); y = 268; P('Generado con Cuenta Lista · Tu cuenta de cobro, lista en minutos · cuentalista.vercel.app' + (np > 1 ? ' · Página ' + i + ' de ' + np : ''), { c:true, s:8, gray:true, nobrk:true }); }
   return doc;
@@ -732,6 +866,11 @@ function revisar(){
   } else if (!emp && ['servicios', 'horas'].includes(S.clase) && t >= SMMLV && !S.dSs && !S.adj['Planilla de seguridad social pagada']) {
     av('No mencionas la seguridad social', 'Si cobras más de un salario mínimo, quien te paga suele pedir la planilla pagada.', 'dSs');
   }
+  /* Tope para pasar a factura electrónica */
+  if (!emp && t && t * 12 >= topeIva()) av('Te acercas al tope para facturar', 'Si este año tus ingresos llegan a ' + cop(topeIva()) + ' (3.500 UVT), debes facturar electrónicamente. Con una cuenta así cada mes llegarías a ' + cop(t * 12) + '. Confírmalo con tu contador.', null);
+  /* Paquete para radicar */
+  if (infOn() && !lineas(S.inf.actividades).length) av('El informe de actividades está vacío', 'Escribe al menos una actividad del periodo, una por línea.', 'inf-actividades');
+  else if (infOn()) ok('El informe de actividades va en el mismo PDF');
   /* Dónde te pagan */
   if (!S.banco.trim() || !S.cuenta.trim()) av('Falta dónde te pagan', 'Agrega el banco o billetera y el número de cuenta para que no te escriban a preguntar.', S.banco.trim() ? 'cuenta' : 'banco');
   else ok('Tiene los datos para pagarte');
@@ -758,7 +897,7 @@ const avisoRev = () => { const n = avisosRev(); return n ? ' Tiene ' + n + (n ==
 /* ===== Formulario ===== */
 function fill(){
   TEXT.forEach(k => { $(k).value = S[k] ?? ''; }); CHECK.forEach(k => { $(k).checked = !!S[k]; });
-  drawPersona(); drawTipo(); drawItems(); drawDecl(); render();
+  drawPersona(); drawTipo(); drawItems(); drawDecl(); drawInforme(); render(); renderHist();
   if (typeof pintarFirma === 'function') pintarFirma();
 }
 function drawPersona(){
@@ -840,6 +979,9 @@ $('f').addEventListener('input', e => {
   else if (t.dataset.x) S.x[t.dataset.x] = t.value;
   else if (t.dataset.adj) S.adj[t.dataset.adj] = t.checked;
   else if (t.dataset.ent) { S.ent[t.dataset.ent] = t.value; }
+  else if (t.dataset.inf) { const k = t.dataset.inf;
+    if (k === 'on') { S.inf.on = t.checked; if (t.checked) { TIPOS[S.clase].adj.filter(a => /informe/i.test(a)).forEach(a => { S.adj[a] = true; }); drawTipo(); } drawInforme(); track('paquete_radicar', { activo: t.checked, tipo: S.clase }); }
+    else S.inf[k] = t.value; }
   else if (t.dataset.dj || t.dataset.rn) {
     const g = t.dataset.dj ? 'dj' : 'rn', k = t.dataset[g], O = S[g];
     if (t.type === 'checkbox') O[k] = t.checked;
@@ -853,7 +995,7 @@ $('f').addEventListener('input', e => {
     if (t.type === 'checkbox' || t.type === 'radio' || t.tagName === 'SELECT') drawDecl();
   }
   else if (CHECK.includes(t.id)) S[t.id] = t.checked;
-  else if (TEXT.includes(t.id)) { S[t.id] = t.value; if (t.id === 'eTipoP' || t.id === 'cTipoP') { drawPersona(); track('persona_elegida', { quien: t.id, valor: t.value }); } if (t.id === 'clase') { drawPersona(); drawTipo(); drawItems(); drawDecl(); track('tipo_elegido', { tipo: t.value }); } if (t.id === 'eTipoP') { drawTipo(); drawDecl(); } if (t.id === 'fecha' && TIPOS[S.clase].ent) drawDecl(); }
+  else if (TEXT.includes(t.id)) { S[t.id] = t.value; if (t.id === 'eTipoP' || t.id === 'cTipoP') { drawPersona(); track('persona_elegida', { quien: t.id, valor: t.value }); } if (t.id === 'clase') { drawPersona(); drawTipo(); drawItems(); drawDecl(); drawInforme(); track('tipo_elegido', { tipo: t.value }); } if (t.id === 'eTipoP') { drawTipo(); drawDecl(); drawInforme(); } if (t.id === 'fecha' && TIPOS[S.clase].ent) drawDecl(); }
   save(); render();
 });
 $('f').addEventListener('submit', e => e.preventDefault());
@@ -863,10 +1005,16 @@ $('clear').addEventListener('click', () => { S = normal(JSON.parse(JSON.stringif
 $('next').addEventListener('click', () => {
   const n = String(S.num || '0'), d = n.replace(/\D/g, ''); S.num = String((Number(d) || 0) + 1).padStart(d.length || 3, '0');
   S.fecha = hoy(); S.ejemplo = false;
-  if (TIPOS[S.clase].ent) { const pm = /^(\d+)(\s*de\s*\d+.*)$/i.exec((S.x.pago || '').trim()); if (pm) S.x.pago = (Number(pm[1]) + 1) + pm[2]; S.dj.planilla = ''; S.dj.perPlanilla = S.dj.aportes === 'si' ? mesAnterior() : ''; }
+  if (S.x.periodo) S.x.periodo = avanzarPeriodo(S.x.periodo);
+  { const pm = /^(\d+)(\s*de\s*\d+.*)$/i.exec((S.x.pago || '').trim()); if (pm) S.x.pago = (Number(pm[1]) + 1) + pm[2]; }
+  if (TIPOS[S.clase].ent) { S.dj.planilla = ''; S.dj.perPlanilla = S.dj.aportes === 'si' ? mesAnterior() : ''; }
   save(); fill(); track('siguiente_numero', { num: S.num });
-  toast('Cuenta N.º ' + S.num + ' con fecha de hoy. Revisa el periodo y el valor.');
+  toast('Cuenta N.º ' + S.num + ' con fecha de hoy' + (S.x.periodo ? ' para ' + S.x.periodo : '') + '. Revisa el valor antes de enviarla.');
 });
+
+$('histBody').addEventListener('change', e => { const sel = e.target.closest('select[data-h]'); if (!sel) return; const h = HIST[Number(sel.dataset.h)]; if (!h) return;
+  h.estado = sel.value; h.cambio = hoy(); guardarHist(); renderHist(); track('estado_cuenta', { estado: h.estado, tipo: h.tipo }); });
+$('histBody').addEventListener('click', e => { const b = e.target.closest('[data-hx]'); if (!b) return; HIST.splice(Number(b.dataset.hx), 1); guardarHist(); renderHist(); });
 
 /* ===== Word ===== */
 async function buildWord(){
@@ -900,6 +1048,17 @@ async function buildWord(){
   if (m.firmaRol) ch.push(par(m.firmaRol, { after:40 }));
   if (m.emisorDoc) ch.push(par(m.emLbl + ' ' + m.emisorDoc, { after:40 }));
   if (m.contacto) ch.push(par(m.contacto, { after:40 }));
+  const inf = informe();
+  if (inf) {
+    ch.push(new D.Paragraph({ children: [new D.PageBreak()] }));
+    ch.push(par(inf.titulo, { c:true, b:true, s:28, after:300 }));
+    inf.datos.forEach(d => ch.push(par([run(d[0] + ': ', { b:true }), run(d[1])], { after:40 })));
+    ch.push(par('Actividades realizadas:', { b:true, before:240 })); inf.actividades.forEach((a, i) => ch.push(par((i + 1) + '. ' + a, { after:60 })));
+    if (inf.evidencias.length) { ch.push(par('Evidencias:', { b:true, before:200 })); inf.evidencias.forEach(a => ch.push(par('- ' + a, { after:60 }))); }
+    ch.push(par('Soportes que se adjuntan:', { b:true, before:200 })); inf.soportes.forEach(x => ch.push(par((x[1] ? '[X] ' : '[ ] ') + x[0], { after:60 })));
+    ch.push(par('Firma del contratista: ' + (m.firma || ''), { before:700, after:60 }));
+    ch.push(par('Vo. Bo. Supervisor: ' + (inf.supervisor || '______________________'), { after:60 }));
+  }
   const doc = new D.Document({ creator: 'Cuenta Lista', title: m.titulo, sections: [{ properties: { page: { size: { width: 12240, height: 15840 }, margin: { top: 1418, bottom: 1418, left: 1418, right: 1418 } } },
     footers: { default: new D.Footer({ children: [par('Generado con Cuenta Lista · Tu cuenta de cobro, lista en minutos · cuentalista.vercel.app', { c:true, s:16, gray:true, after:0 })] }) }, children: ch }] });
   return D.Packer.toBlob(doc);
@@ -950,10 +1109,12 @@ function renderNeto(){
   if (t < SMMLV) { $('netoBody').innerHTML = '<p>Con ingresos mensuales menores a un salario mínimo ($ 1.750.905) no estás obligado a cotizar como independiente, aunque puedes hacerlo de forma voluntaria.</p>'; return; }
   const ibc = Math.max(SMMLV, Math.min(25 * SMMLV, Math.round(t * 0.4)));
   const sal = cien(ibc * 0.125), pen = cien(ibc * 0.16), ar = cien(ibc * arl), fs = cien(ibc * fsp(ibc)), ap = sal + pen + ar + fs;
-  const fila = (a, b) => '<tr><td>' + a + '</td><td>' + b + '</td></tr>';
+  const fila = (a, b) => '<tr><td>' + a + '</td><td>' + b + '</td></tr>', rt = retEstimada(t, sal + pen + fs), fp = fechaPila(S.eDoc);
+  const fd = d => d.getDate() + ' de ' + MES[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' de ' + d.getFullYear() : '');
   $('netoBody').innerHTML = '<table>' + fila('Valor de la cuenta', cop(t)) + fila('Base de cotización (40 %)', cop(ibc)) + fila('Salud (12,5 %)', '− ' + cop(sal)) + fila('Pensión (16 %)', '− ' + cop(pen)) +
-    (ar ? fila('ARL', '− ' + cop(ar)) : '') + (fs ? fila('Fondo de solidaridad pensional', '− ' + cop(fs)) : '') +
-    '<tr class="tot"><td>Te queda aproximadamente</td><td>' + cop(t - ap) + '</td></tr></table><p class="hint" style="margin:0">Aportes: ' + cop(ap) + ' (' + Math.round(ap / t * 100) + ' % de la cuenta).</p>';
+    (ar ? fila('ARL', '− ' + cop(ar)) : '') + (fs ? fila('Fondo de solidaridad pensional', '− ' + cop(fs)) : '') + fila('Retención en la fuente (estimada)', '− ' + cop(rt.v)) +
+    '<tr class="tot"><td>Te queda aproximadamente</td><td>' + cop(t - ap - rt.v) + '</td></tr></table><p class="hint" style="margin:0">Aportes: ' + cop(ap) + ' (' + Math.round(ap / t * 100) + ' % de la cuenta). Retención: ' + esc(rt.txt) + '</p>' +
+    (fp && fp.dt ? '<p class="note" style="margin:8px 0 0">📅 Paga tu planilla PILA a más tardar el <strong>' + fd(fp.dt) + '</strong> (día hábil ' + fp.habil + ', por los dos últimos dígitos de tu documento: ' + fp.dig + ').</p>' : '<p class="hint" style="margin:8px 0 0">Escribe tu cédula y te decimos hasta qué día puedes pagar la PILA.</p>');
 }
 $('neto').addEventListener('toggle', () => { if ($('neto').open) track('neto_abierto', { valor: total() }); });
 $('arl').addEventListener('change', e => { S.arl = e.target.value; save(); renderNeto(); });
@@ -973,7 +1134,7 @@ $('pdf').addEventListener('click', async () => {
   const nombre = 'cuenta-de-cobro-' + (S.num || '001') + '.pdf', doc = buildPDF();
   try {
     await bajar(doc.output('blob'), nombre);
-    track('cuenta_generada', { metodo:'pdf', valor: total(), tipo: S.clase, avisos: avisosRev() }); toast('PDF listo.' + avisoRev() + ' El próximo mes usa «Siguiente número».' + (avisosRev() ? '' : avisoFirma()));
+    registrar(); track('cuenta_generada', { metodo:'pdf', valor: total(), tipo: S.clase, avisos: avisosRev() }); toast('PDF listo.' + avisoRev() + ' El próximo mes usa «Siguiente número».' + (avisosRev() ? '' : avisoFirma()));
   } catch (e) { if (!e || e.code !== 'declined') toast('No se pudo guardar el PDF. Usa Copiar texto mientras tanto.'); }
 });
 $('word').addEventListener('click', async () => {
@@ -981,12 +1142,12 @@ $('word').addEventListener('click', async () => {
   if (!window.docx) { toast('No se pudo cargar el generador de Word. Revisa tu conexión y recarga.'); return; }
   try {
     const blob = await buildWord(); await bajar(blob, 'cuenta-de-cobro-' + (S.num || '001') + '.docx');
-    track('cuenta_generada', { metodo:'word', valor: total(), tipo: S.clase, avisos: avisosRev() }); toast('Word listo.' + avisoRev() + ' El próximo mes usa «Siguiente número».' + (avisosRev() ? '' : avisoFirma()));
+    registrar(); track('cuenta_generada', { metodo:'word', valor: total(), tipo: S.clase, avisos: avisosRev() }); toast('Word listo.' + avisoRev() + ' El próximo mes usa «Siguiente número».' + (avisosRev() ? '' : avisoFirma()));
   } catch (e) { if (!e || e.code !== 'declined') toast('No se pudo crear el Word. Descarga el PDF mientras tanto.'); }
 });
 $('copy').addEventListener('click', async () => {
   if (!listo()) return;
-  try { await navigator.clipboard.writeText(texto()); track('cuenta_generada', { metodo:'copiar', valor: total() }); toast('Texto copiado. Pégalo en un correo o documento.'); }
+  try { await navigator.clipboard.writeText(texto()); registrar(); track('cuenta_generada', { metodo:'copiar', valor: total() }); toast('Texto copiado. Pégalo en un correo o documento.'); }
   catch (e) { toast('Tu navegador bloqueó el copiado. Usa Enviar por WhatsApp.'); }
 });
 /* WhatsApp: en celular comparte el PDF como documento; si el navegador no puede, descarga el PDF y abre el chat con el texto. */
@@ -999,18 +1160,18 @@ $('wa').addEventListener('click', e => {
   if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
     e.preventDefault();
     navigator.share({ files: [file], title: 'Cuenta de cobro N.º ' + (S.num || '001'), text: 'Te envío la cuenta de cobro N.º ' + (S.num || '001') + ' por ' + cop(total()) + '.' })
-      .then(() => { track('cuenta_generada', { metodo:'whatsapp_pdf', valor: total() }); toast('Listo. El PDF quedó en el chat.'); })
+      .then(() => { registrar(); track('cuenta_generada', { metodo:'whatsapp_pdf', valor: total() }); toast('Listo. El PDF quedó en el chat.'); })
       .catch(err => { if (err && err.name !== 'AbortError') toast('No se pudo compartir el PDF. Descárgalo y adjúntalo en WhatsApp.'); });
     return;
   }
   if (file) { bajar(file, nombre); toast('Descargamos el PDF: adjúntalo en el chat con el clip 📎.'); }
-  track('cuenta_generada', { metodo:'whatsapp_texto', valor: total() });
+  registrar(); track('cuenta_generada', { metodo:'whatsapp_texto', valor: total() });
 });
 /* ===== Funciones Pro: cada botón mide interés por separado ===== */
 const FEATS = [
   ['marca', 'Tu logo, sin la marca', 'Cuentas con tu imagen, sin el pie de Cuenta Lista'],
   ['nube', 'Clientes e historial en la nube', 'Desde cualquier dispositivo'],
-  ['estado_pagos', 'Cuánto te deben', 'Estado de cada cuenta: enviada, pagada o vencida'],
+  ['estado_pagos', 'Seguimiento en la nube', 'Tus cuentas y su estado en todos tus dispositivos'],
   ['recordatorios', 'Recordatorios de cobro', 'Y control de pagadas y pendientes'],
   ['unir_pdf', 'Paquete de radicación', 'Cuenta + informe de actividades + anexos en un PDF'],
   ['cotizaciones', 'Cotizaciones', 'Que se vuelven cuenta al aprobarse'],
