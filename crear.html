@@ -146,6 +146,24 @@ button:hover,.btn:hover{border-color:var(--accent)}
 .sheet .foot{margin-top:26px;font-size:.72rem;color:#7a7a7a;text-align:center}
 .sheet .ph{color:var(--err);background:var(--err-bg)}
 .sheet p{margin:0 0 8px}
+/* Revisión antes de enviar */
+.rev{border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:10px;background:var(--surface);padding:12px 14px;display:grid;gap:8px}
+.rev-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.rev h3{font-family:var(--display);font-size:1.02rem;margin:0}
+.rev .score{font-size:.78rem;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--warn-bg);color:var(--warn-ink)}
+.rev .score.ok{background:#DCFCE7;color:#166534}
+:root[data-theme="dark"] .rev .score.ok{background:#12351F;color:#86EFAC}
+.rev ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rev li{display:flex;gap:8px;align-items:flex-start;font-size:.88rem;line-height:1.4}
+.rev li .ic{flex:none;width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-size:.72rem;font-weight:700;margin-top:1px}
+.rev li.ok .ic{background:#DCFCE7;color:#166534}
+.rev li.av .ic{background:var(--warn-bg);color:var(--warn-ink)}
+:root[data-theme="dark"] .rev li.ok .ic{background:#12351F;color:#86EFAC}
+.rev li b{font-weight:600}
+.rev li small{display:block;color:var(--muted);font-size:.8rem}
+.rev .go{min-height:0;padding:0;border:0;background:none;color:var(--accent);font-size:.8rem;font-weight:600;text-decoration:underline;cursor:pointer}
+.rev details{border:0;padding:0;background:none;font-size:.85rem}
+.rev details ul{margin-top:6px}
 .pro{border:1px solid var(--line);border-top:3px solid var(--violet);border-radius:10px;padding:14px;display:grid;gap:8px;background:var(--surface)}
 .pro h3{font-family:var(--display);font-size:1.05rem;margin:0}
 .pro ul{margin:0;padding-left:18px;color:var(--muted);font-size:.92rem}
@@ -271,6 +289,11 @@ footer{border-top:1px solid var(--line);padding:16px 0 28px;color:var(--muted);f
         <div class="sheet-head"><span>Así queda tu cuenta</span><span class="pill">Plan gratis</span></div>
         <div class="sheet" id="sheet" data-clarity-mask="true" aria-live="off"></div>
       </div>
+      <section class="rev" id="rev" aria-labelledby="revT">
+        <div class="rev-head"><h3 id="revT">Revisión antes de enviar</h3><span class="score" id="revScore"></span></div>
+        <p class="hint">Revisamos los errores que más hacen que te devuelvan una cuenta de cobro. Son avisos: puedes descargarla igual.</p>
+        <div id="revBody"></div>
+      </section>
       <div class="actions">
         <button type="button" class="primary" id="pdf">Descargar PDF</button>
         <button type="button" id="word">Descargar Word</button>
@@ -361,7 +384,7 @@ const RN0 = { on:false, ret:'', concepto:'honorarios', parcial:false, totalContr
 const ENT0 = { tipoDoc:'C.C.', lugarExp:'', dir:'', ciiu:'', entDir:'', entCiudad:'' };
 const hoy = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
 const EJEMPLO = { ejemplo:true, eTipoP:'natural', cTipoP:'empresa', fact:'', eRep:'', eNombre:'Mariana Torres Ruiz', eDoc:'1.000.000.000', eCiudad:'Bogotá D.C.', eTel:'300 000 0000', eEmail:'mariana@ejemplo.co',
-  cNombre:'Comercializadora Ejemplo S.A.S.', cDoc:'900.000.000-0', clase:'servicios', num:'011', fecha:hoy(), nota:'',
+  cNombre:'Comercializadora Ejemplo S.A.S.', cDoc:'900.000.000-5', clase:'servicios', num:'011', fecha:hoy(), nota:'',
   x:{ periodo:'Noviembre de 2026' }, adj:{ 'Planilla de seguridad social pagada':true, 'RUT':true },
   banco:'Bancolombia', tipo:'Ahorros', cuenta:'000-000000-00', dIva:true, dSs:true,
   items:[{d:'Honorarios por gestión de redes sociales', q:1, v:2500000}] };
@@ -371,7 +394,7 @@ function normal(s){ if (!s) return s; if (!TIPOS[s.clase]) s.clase = 'servicios'
   s.eTipoP = s.eTipoP === 'empresa' ? 'empresa' : 'natural'; s.cTipoP = s.cTipoP === 'natural' ? 'natural' : 'empresa'; s.fact = s.fact || ''; s.eRep = s.eRep || ''; s.x = s.x || {}; s.adj = s.adj || {}; delete s.d383;
   s.dj = Object.assign({}, DJ0, s.dj || {}); s.rn = Object.assign({}, RN0, s.rn || {}); s.ent = Object.assign({}, ENT0, s.ent || {});
   s.items = (s.items && s.items.length ? s.items : [{d:'',v:0}]).map(i => ({ d:i.d||'', q:i.q===undefined?1:i.q, v:i.v||0 })); return s; }
-let S = normal(load()) || JSON.parse(JSON.stringify(EJEMPLO));
+let S = normal(load()) || normal(JSON.parse(JSON.stringify(EJEMPLO)));
 /* Llegada desde una página de modelo: ?tipo=arriendo abre ese tipo con su ejemplo. */
 const EJ_TIPO = {
   servicios: { items:[{d:'Honorarios por asesoría contable', q:1, v:1800000}], x:{ periodo:'Noviembre de 2026' } },
@@ -382,7 +405,7 @@ const EJ_TIPO = {
   horas: { items:[{d:'Hora de clase de inglés', q:12, v:50000}], x:{ periodo:'Noviembre de 2026' } },
   comision: { items:[{d:'Comisión por ventas del mes', q:1, v:960000}], x:{ base:'$ 12.000.000', pct:'8 %', periodo:'Noviembre de 2026' } },
   entidad: { items:[{d:'Honorarios profesionales del periodo', q:1, v:3800000}], x:{ contrato:'045-2026', objeto:'Prestación de servicios profesionales para el acompañamiento psicosocial del programa', periodo:'1 al 30 de noviembre de 2026', pago:'3 de 6' },
-    cNombre:'Fundación Ejemplo', cDoc:'900.123.456-7', ent:{ tipoDoc:'C.C.', lugarExp:'Santa Marta', dir:'Calle 22 # 4-15, Santa Marta', ciiu:'8890', entDir:'Carrera 5 # 20-30', entCiudad:'Santa Marta' },
+    cNombre:'Fundación Ejemplo', cDoc:'900.123.456-8', ent:{ tipoDoc:'C.C.', lugarExp:'Santa Marta', dir:'Calle 22 # 4-15, Santa Marta', ciiu:'8890', entDir:'Carrera 5 # 20-30', entCiudad:'Santa Marta' },
     rn:{ on:true, ret:'383', concepto:'honorarios', parcial:false, totalContrato:0 },
     dj:{ declarante:'no', aportes:'si', planilla:'9400012345', perPlanilla:'Octubre de 2026', ibc:1750905 }, adj:{ 'Planilla PILA del periodo':true, 'RUT actualizado':true, 'Informe de actividades o evidencias':true } },
   anticipo: { items:[{d:'Anticipo del 50 % por diseño de página web', q:1, v:1250000}], x:{ contrato:'Cotización 045', valorTotal:'$ 2.500.000', parte:'Anticipo del 50 %' } }
@@ -530,6 +553,7 @@ function render(){
   $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(texto());
   $('exNote').hidden = !S.ejemplo;
   if (typeof renderNeto === 'function') renderNeto();
+  if (typeof renderRev === 'function') renderRev();
 }
 
 function texto(){
@@ -636,6 +660,101 @@ function falta(){
 function listo(){ const f = falta(); if (!f) return true; toast(f[1]); const el = f[0] ? $(f[0]) : document.querySelector('.val'); if (el) { el.focus(); if (el.scrollIntoView) el.scrollIntoView({ block:'center' }); } return false; }
 const avisoFirma = () => esEnt() && !S.firmaImg ? ' Ojo: no tiene firma; fírmala a mano antes de radicarla.' : '';
 
+/* ===== Revisión antes de enviar =====
+   Avisos (no bloquean) basados en las causas más comunes de devolución de cuentas de cobro.
+   Cada regla devuelve [estado, título, detalle, campo]: estado 'ok' o 'av' (aviso). */
+const dvNit = n => { const w = [3,7,13,17,19,23,29,37,41,43,47,53,59,67,71], d = String(n).replace(/\D/g, '').split('').reverse(); let s = 0; d.forEach((c, i) => { s += Number(c) * (w[i] || 0); }); const r = s % 11; return r > 1 ? 11 - r : r; };
+const sinTilde = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+/* Último mes y año que se mencionan en un texto como «1 al 30 de noviembre de 2026». */
+function mesDe(txt){
+  const t = sinTilde(txt), y = (t.match(/\b(20\d\d)\b/g) || []).pop(); let m = -1, at = -1;
+  MES.forEach((n, i) => { const p = t.lastIndexOf(sinTilde(n)); if (p > at) { at = p; m = i; } });
+  return m < 0 ? null : { m, y: y ? Number(y) : null };
+}
+const fechaD = () => new Date((S.fecha || hoy()) + 'T12:00:00');
+function revisar(){
+  const R = [], T = TIPOS[S.clase], emp = S.eTipoP === 'empresa', pub = S.clase === 'estado' || !!T.ent;
+  const ok = (t, d) => R.push(['ok', t, d || '', null]), av = (t, d, campo) => R.push(['av', t, d || '', campo || null]);
+  const t = total();
+  if (t) ok('El valor en letras coincide con la cifra', 'Se escribe solo: ' + letras(t) + '.');
+  /* Nombre igual al del contrato */
+  const nom = S.eNombre.trim();
+  if (nom && !emp) {
+    if (nom.split(/\s+/).length < 3) av('Revisa que tu nombre esté completo', 'Escríbelo idéntico a tu cédula y al contrato, con tus dos apellidos. Si no coincide, tesorería no puede cruzar el pago.', 'eNombre');
+    else ok('Tu nombre parece completo', 'Verifica que esté escrito igual que en el contrato.');
+  }
+  /* Documento del cliente: dígito de verificación del NIT */
+  const cd = S.cDoc.trim();
+  if (S.cTipoP === 'empresa' && cd) {
+    const m = /^([\d.\s]+)-\s*(\d)$/.exec(cd);
+    if (!m) av('Al NIT le falta el dígito de verificación', 'Escríbelo con el número después del guion, por ejemplo 900.123.456-8.', 'cDoc');
+    else if (dvNit(m[1]) !== Number(m[2])) av('El dígito de verificación del NIT no cuadra', 'Con ese número, el dígito debería ser ' + dvNit(m[1]) + '. Revisa el NIT en el contrato o el RUT del cliente.', 'cDoc');
+    else ok('El NIT del cliente es válido', 'El dígito de verificación cuadra.');
+  } else if (S.cTipoP === 'empresa' && !cd) av('Falta el NIT de a quién le cobras', 'Sin el NIT, la cuenta no se puede asociar al pagador.', 'cDoc');
+  if (!emp && S.eDoc.trim()) { const n = S.eDoc.replace(/\D/g, '').length; if (n < 6 || n > 10) av('Revisa tu número de cédula', 'Tiene ' + n + ' dígitos; las cédulas colombianas tienen entre 6 y 10.', 'eDoc'); }
+  /* Conceptos */
+  const vacios = S.items.filter(i => i.v && !i.d.trim()).length;
+  if (vacios) av('Hay un valor sin concepto', 'Describe qué estás cobrando en cada línea.', null);
+  /* Fecha */
+  const f = fechaD(), hoyD = new Date(hoy() + 'T12:00:00'), dias = Math.round((hoyD - f) / 864e5);
+  if (dias < -1) av('La fecha es futura', 'La cuenta tiene fecha del ' + fechaLarga(S.fecha) + '. Usa la fecha en que la presentas.', 'fecha');
+  else if (dias > 45) av('La fecha tiene más de un mes', 'Si la presentas hoy, actualízala para que no la rechacen por extemporánea.', 'fecha');
+  else if (pub && (f.getDay() === 0 || f.getDay() === 6)) av('La fecha cae en fin de semana', 'Muchas entidades piden que la cuenta tenga fecha de un día hábil.', 'fecha');
+  else ok('La fecha está al día');
+  /* Periodo cobrado */
+  const per = (S.x.periodo || '').trim();
+  if (T.campos.some(c => c[0] === 'periodo')) {
+    if (!per) av('Falta el periodo que cobras', 'Indica el mes o las fechas del servicio, por ejemplo «1 al 30 de noviembre de ' + f.getFullYear() + '».', 'x-periodo');
+    else {
+      const pm = mesDe(per), py = pm && (pm.y || f.getFullYear());
+      if (pm && (py * 12 + pm.m) > (f.getFullYear() * 12 + f.getMonth())) av('El periodo es posterior a la fecha de la cuenta', 'Estás cobrando ' + MES[pm.m] + ' de ' + py + ' con fecha de ' + MES[f.getMonth()] + '. Revisa uno de los dos.', 'x-periodo');
+      else if (pm && (f.getFullYear() * 12 + f.getMonth()) - (py * 12 + pm.m) > 2) av('El periodo es de hace varios meses', 'Si es correcto, explica en la nota por qué lo cobras ahora.', 'x-periodo');
+      else ok('El periodo cobrado concuerda con la fecha');
+    }
+  }
+  /* Contratos con entidades */
+  if (pub) {
+    if (!(S.x.contrato || '').trim()) av('Falta el número del contrato', 'Sin él no saben contra qué compromiso presupuestal pagarte.', 'x-contrato');
+    const pg = /^\s*(\d+)\s*de\s*(\d+)/i.exec(S.x.pago || '');
+    if (pg && (Number(pg[1]) < 1 || Number(pg[1]) > Number(pg[2]))) av('El número de pago no cuadra', '«' + S.x.pago.trim() + '»: el pago no puede ser mayor que el total de pagos.', 'x-pago');
+    if (S.clase === 'estado' && !(S.x.supervisor || '').trim()) av('Falta el supervisor del contrato', 'Es quien certifica tu cumplimiento; muchas entidades lo exigen en la cuenta.', 'x-supervisor');
+    const inf = T.adj.find(a => /informe/i.test(a)), pla = T.adj.find(a => /planilla/i.test(a));
+    if (inf && !S.adj[inf]) av('No marcaste el informe de actividades', 'Radicar la cuenta sin informe es de las causas más comunes de devolución.', 'adj-' + T.adj.indexOf(inf));
+    else if (inf) ok('Incluyes el informe de actividades');
+    if (pla && !S.adj[pla]) av('No marcaste la planilla de seguridad social', 'Sin la planilla pagada del periodo, la cuenta no avanza.', 'adj-' + T.adj.indexOf(pla));
+    else if (pla) ok('Incluyes la planilla de seguridad social');
+    if (djOn() && S.dj.aportes === 'si' && S.dj.perPlanilla.trim()) {
+      const pp = mesDe(S.dj.perPlanilla), esp = mesDe(mesAnterior());
+      if (pp && esp && pp.m !== esp.m) av('Revisa el periodo de la planilla', 'Como independiente cotizas mes vencido: para una cuenta de ' + MES[f.getMonth()] + ' suele ser la planilla de ' + MES[esp.m] + '.', 'dj-perPlanilla');
+    }
+    if (!S.firmaImg) av('La cuenta no tiene firma', 'Fírmala aquí o a mano antes de radicarla.', 'sigPad');
+    else ok('La cuenta está firmada');
+  } else if (!emp && ['servicios', 'horas'].includes(S.clase) && t >= SMMLV && !S.dSs && !S.adj['Planilla de seguridad social pagada']) {
+    av('No mencionas la seguridad social', 'Si cobras más de un salario mínimo, quien te paga suele pedir la planilla pagada.', 'dSs');
+  }
+  /* Dónde te pagan */
+  if (!S.banco.trim() || !S.cuenta.trim()) av('Falta dónde te pagan', 'Agrega el banco o billetera y el número de cuenta para que no te escriban a preguntar.', S.banco.trim() ? 'cuenta' : 'banco');
+  else ok('Tiene los datos para pagarte');
+  return R;
+}
+function renderRev(){
+  const box = $('revBody'); if (!box) return;
+  if (S.ejemplo) { $('revScore').textContent = 'Ejemplo'; $('revScore').className = 'score'; box.innerHTML = '<p class="hint">Cuando escribas tus datos, aquí verás qué revisar antes de enviarla.</p>'; return; }
+  const R = revisar(), A = R.filter(r => r[0] === 'av'), O = R.filter(r => r[0] === 'ok');
+  $('revScore').textContent = A.length ? A.length + (A.length === 1 ? ' cosa por revisar' : ' cosas por revisar') : 'Todo en orden';
+  $('revScore').className = 'score' + (A.length ? '' : ' ok');
+  const li = r => '<li class="' + r[0] + '"><span class="ic" aria-hidden="true">' + (r[0] === 'ok' ? '✓' : '!') + '</span><span><b>' + esc(r[1]) + '</b>' + (r[2] ? '<small>' + esc(r[2]) + '</small>' : '') + (r[3] ? '<button type="button" class="go" data-go="' + esc(r[3]) + '">Corregir</button>' : '') + '</span></li>';
+  box.innerHTML = (A.length ? '<ul>' + A.map(li).join('') + '</ul>' : '') +
+    (O.length ? (A.length ? '<details><summary>' + O.length + ' cosas en orden</summary><ul>' + O.map(li).join('') + '</ul></details>' : '<ul>' + O.map(li).join('') + '</ul>') : '');
+}
+$('revBody').addEventListener('click', e => {
+  const b = e.target.closest('.go'); if (!b) return; const el = $(b.dataset.go);
+  track('revision_corregir', { regla: b.dataset.go });
+  if (el) { if (el.scrollIntoView) el.scrollIntoView({ block:'center' }); if (el.focus) el.focus(); }
+});
+const avisosRev = () => S.ejemplo ? 0 : revisar().filter(r => r[0] === 'av').length;
+const avisoRev = () => { const n = avisosRev(); return n ? ' Tiene ' + n + (n === 1 ? ' aviso' : ' avisos') + ' en la revisión: míralos antes de enviarla.' : ''; };
+
 /* ===== Formulario ===== */
 function fill(){
   TEXT.forEach(k => { $(k).value = S[k] ?? ''; }); CHECK.forEach(k => { $(k).checked = !!S[k]; });
@@ -740,7 +859,7 @@ $('f').addEventListener('input', e => {
 $('f').addEventListener('submit', e => e.preventDefault());
 $('items').addEventListener('click', e => { const b = e.target.closest('.del'); if (!b) return; S.items.splice(Number(b.dataset.i), 1); drawItems(); save(); render(); });
 $('add').addEventListener('click', () => { S.items.push({ d:'', q:1, v:0 }); drawItems(); save(); render(); $('it-d-' + (S.items.length - 1)).focus(); });
-$('clear').addEventListener('click', () => { S = JSON.parse(JSON.stringify(VACIO)); save(); fill(); $('eNombre').focus(); });
+$('clear').addEventListener('click', () => { S = normal(JSON.parse(JSON.stringify(VACIO))); save(); fill(); $('eNombre').focus(); });
 $('next').addEventListener('click', () => {
   const n = String(S.num || '0'), d = n.replace(/\D/g, ''); S.num = String((Number(d) || 0) + 1).padStart(d.length || 3, '0');
   S.fecha = hoy(); S.ejemplo = false;
@@ -854,7 +973,7 @@ $('pdf').addEventListener('click', async () => {
   const nombre = 'cuenta-de-cobro-' + (S.num || '001') + '.pdf', doc = buildPDF();
   try {
     await bajar(doc.output('blob'), nombre);
-    track('cuenta_generada', { metodo:'pdf', valor: total(), tipo: S.clase }); toast('PDF listo. El próximo mes usa «Siguiente número».' + avisoFirma());
+    track('cuenta_generada', { metodo:'pdf', valor: total(), tipo: S.clase, avisos: avisosRev() }); toast('PDF listo.' + avisoRev() + ' El próximo mes usa «Siguiente número».' + (avisosRev() ? '' : avisoFirma()));
   } catch (e) { if (!e || e.code !== 'declined') toast('No se pudo guardar el PDF. Usa Copiar texto mientras tanto.'); }
 });
 $('word').addEventListener('click', async () => {
@@ -862,7 +981,7 @@ $('word').addEventListener('click', async () => {
   if (!window.docx) { toast('No se pudo cargar el generador de Word. Revisa tu conexión y recarga.'); return; }
   try {
     const blob = await buildWord(); await bajar(blob, 'cuenta-de-cobro-' + (S.num || '001') + '.docx');
-    track('cuenta_generada', { metodo:'word', valor: total(), tipo: S.clase }); toast('Word listo. El próximo mes usa «Siguiente número».' + avisoFirma());
+    track('cuenta_generada', { metodo:'word', valor: total(), tipo: S.clase, avisos: avisosRev() }); toast('Word listo.' + avisoRev() + ' El próximo mes usa «Siguiente número».' + (avisosRev() ? '' : avisoFirma()));
   } catch (e) { if (!e || e.code !== 'declined') toast('No se pudo crear el Word. Descarga el PDF mientras tanto.'); }
 });
 $('copy').addEventListener('click', async () => {
