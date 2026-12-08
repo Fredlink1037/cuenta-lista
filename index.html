@@ -5,10 +5,10 @@
 <script>try{var t=localStorage.getItem('cl.tema');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cuenta Lista: la cuenta de cobro que no te devuelven</title>
-<meta name="description" content="Haz tu cuenta de cobro gratis y revísala antes de enviarla: NIT, fechas, periodo, anexos y firma. valor en letras automático, anexos según el tipo de cobro, firma, PDF, Word y envío por WhatsApp.">
+<meta name="description" content="Haz tu cuenta de cobro gratis y revísala antes de enviarla: NIT, fechas, periodo, anexos y firma. Valor en letras automático, PDF, Word y WhatsApp.">
 <meta name="google-site-verification" content="oIkXg1hmwITiWhrcwvgFigMBBHeUoFMu9ykBT0x8Xr4">
 <link rel="canonical" href="https://cuentalista.vercel.app/">
-<meta property="og:title" content="Cuenta Lista: tu cuenta de cobro, lista en minutos">
+<meta property="og:title" content="Cuenta Lista: la cuenta de cobro que no te devuelven">
 <meta property="og:description" content="Créala gratis con el valor en letras automático, tus anexos y tu firma. Descárgala en PDF o envíala por WhatsApp.">
 <meta property="og:url" content="https://cuentalista.vercel.app/">
 <meta property="og:type" content="website">
@@ -19,6 +19,7 @@
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <meta name="theme-color" content="#087F5B">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#F9FAF5;--surface:#FFFFFF;--ink:#172B35;--muted:#52636B;--line:#E5EDE8;--field:#7E8F88;--accent:#087F5B;--accent-hover:#06694B;--accent-ink:#FFFFFF;--teal:#14B8A6;--pro:#6D28D9;--pro-bg:#F1EAFF;--stamp:#6D28D9;
@@ -71,11 +72,12 @@ footer a{color:inherit}
 .top .topnav{align-items:center}
 .lnk{color:var(--ink);text-decoration:none;font-weight:500;font-size:.92rem;padding:8px 6px}
 .lnk:hover{color:var(--accent)}
-@media (max-width:720px){.lnk{display:none}.top .topnav{width:auto}.top .topnav>*{flex:none}}
+@media (max-width:720px){.lnk:not([data-nav=modelos]){display:none}.top .topnav{width:auto}.top .topnav>*{flex:none}}
 @media (max-width:420px){header.top{flex-wrap:nowrap}.top .topnav{flex-wrap:nowrap;gap:6px}.top .brand span{white-space:nowrap}.top .brand{font-size:1.08rem;gap:6px}.top .brand img{width:32px}.top .navb.main{padding:8px 10px;font-size:.84rem}}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;font-weight:600;color:var(--accent);background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:4px 12px 4px 8px;margin:0}
 .eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--teal)}
 .lhero{display:grid;gap:34px;align-items:center;padding:34px 0 40px}
+.wrap{overflow-x:clip}
 @media (min-width:900px){.lhero{grid-template-columns:minmax(0,11fr) minmax(0,9fr)}}
 .lhero h1{font-size:clamp(2.1rem,6vw,3.4rem);line-height:1.04;margin:14px 0 14px;max-width:14ch}
 .lhero h1 em{font-style:normal;color:var(--accent)}
@@ -92,12 +94,24 @@ footer a{color:inherit}
 .badge{position:absolute;display:flex;align-items:center;gap:8px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:.82rem;font-weight:600;box-shadow:0 10px 24px -14px #172B3566}
 .badge i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-style:normal;font-size:.8rem}
 .badge.b1{top:-16px;right:8%}.badge.b2{bottom:16%;right:-10px}.badge.b3{bottom:-14px;left:12%}
+:root{--warn-bg:#FFF4D6;--warn-ink:#8A5300}
+.badge.b2{background:var(--warn-bg);color:var(--warn-ink);border-color:color-mix(in srgb,var(--warn-ink) 30%,transparent)}
+.badge.b2 i{background:var(--warn-ink);color:var(--warn-bg);font-weight:700}
+.mock .firma{display:block;margin-top:12px}
+.top .lnk[data-nav=modelos]{white-space:nowrap}
+@media (max-width:420px){.top .lnk[data-nav=modelos]{font-size:.84rem}.top .hm{display:none}}
+@media (max-width:374px){.top .brand span{font-size:.98rem}.top .brand img{width:28px}.top .topnav{gap:4px}.top .theme-t{width:38px}}
+.inc3{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:18px 0 22px}
+.inc3 div{display:grid;gap:6px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:14px;padding:18px}
+.inc3 b{font-family:var(--display);font-weight:600;font-size:1.08rem}
+.inc3 span{color:var(--muted);font-size:.95rem}
+.top .hm{margin-left:.3em}
+.feats2.mini{align-items:start;gap:10px 18px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.feats2.mini span{font-size:.88rem}
 @media (max-width:520px){.badge.b2{right:-4px}}
 section.blk{padding:44px 0;border-top:1px solid var(--line)}
 section.blk>h2{font-size:clamp(1.5rem,4vw,2rem);margin:0 0 8px}
 section.blk>p.sub2{color:var(--muted);margin:0 0 22px;max-width:60ch;font-size:1.02rem}
-.who{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
-.who li{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:.92rem}
 .steps{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));list-style:none;padding:0;margin:0;counter-reset:s}
 .steps li{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;counter-increment:s}
 .steps li::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-family:var(--display);font-weight:700;margin-bottom:12px}
@@ -153,15 +167,12 @@ section.blk>p.sub2{color:var(--muted);margin:0 0 22px;max-width:60ch;font-size:1
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Me garantizan que no me devuelvan la cuenta?", "acceptedAnswer": {"@type": "Answer", "text": "No podemos garantizarlo, porque cada entidad tiene requisitos propios. Lo que sí hacemos es revisar los errores más comunes antes de que la envíes: NIT, fechas, periodo, número de pago, anexos, firma y datos de pago."}}, {"@type": "Question", "name": "¿Cuenta Lista es gratis?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Crear, descargar en PDF o Word y enviar por WhatsApp es gratis y sin registro. Más adelante habrá un plan Pro con funciones extra, como tu logo o el historial en la nube."}}, {"@type": "Question", "name": "¿Necesito crear una cuenta?", "acceptedAnswer": {"@type": "Answer", "text": "No. Abres la herramienta, llenas tus datos y descargas. Tus datos quedan guardados solo en tu celular o computador para el próximo mes."}}, {"@type": "Question", "name": "¿La cuenta de cobro reemplaza la factura electrónica?", "acceptedAnswer": {"@type": "Answer", "text": "No. La cuenta de cobro es para personas naturales que no están obligadas a facturar. Las empresas y quienes superan los topes que fija la DIAN deben expedir factura electrónica. Ante la duda, consulta con un contador."}}, {"@type": "Question", "name": "¿Sirve para contratistas de entidades públicas?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Tiene un tipo de cobro para contratistas del Estado con el número de contrato, el periodo, el informe de actividades y la planilla de seguridad social como anexos."}}, {"@type": "Question", "name": "¿Puedo enviarla por WhatsApp?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Desde el celular, el botón Enviar PDF por WhatsApp comparte el documento en PDF directo al chat. En computador se descarga el PDF y se abre WhatsApp para que lo adjuntes."}}, {"@type": "Question", "name": "¿Qué pasa con mis datos?", "acceptedAnswer": {"@type": "Answer", "text": "No los guardamos en ningún servidor: se quedan en tu navegador. Solo si te inscribes a la lista del plan Pro recibimos tu correo."}}]}</script>
 <script>if(location.hostname==='cuentalista.vercel.app'){(function(){var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id=G-6Z1HR06RKT';document.head.appendChild(s)})();
 window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-6Z1HR06RKT');
-(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,'clarity','script','zfn6t5xgi0');}
-document.addEventListener('click',function(e){var a=e.target.closest('a[data-cta],a[data-nav]');if(!a||!window.gtag||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;
-var name=a.dataset.cta?'clic_crear_desde_modelo':'nav_click',p=a.dataset.cta?{tipo:a.dataset.cta,pagina:location.pathname}:{destino:a.dataset.nav,origen:location.pathname};
-e.preventDefault();var done=false,go=function(){if(!done){done=true;location.href=a.href;}};p.transport_type='beacon';p.event_callback=go;gtag('event',name,p);setTimeout(go,700);});</script>
+(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,'clarity','script','zfn6t5xgi0');}</script>
 </head>
 <body>
 <div class="wrap">
 <header class="top"><a class="brand" href="/" aria-label="Cuenta Lista, inicio"><img src="/img/isotipo.png" width="40" height="34" alt=""><span>Cuenta <b>Lista</b></span></a>
-<nav class="topnav" aria-label="Principal"><a class="lnk" href="#como">Cómo funciona</a><a class="lnk" href="/modelos" data-nav="modelos">Modelos</a><a class="lnk" href="#pro">Plan Pro</a><a class="navb main" data-lp="encabezado" href="/crear?utm_source=landing&utm_medium=interno&utm_campaign=encabezado">Empezar gratis</a><button type="button" class="theme-t" id="temaBtn" aria-label="Cambiar entre modo claro y oscuro" title="Modo claro / oscuro"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></nav></header>
+<nav class="topnav" aria-label="Principal"><a class="lnk" href="#como">Cómo funciona</a><a class="lnk" href="/modelos" data-nav="modelos">Modelos</a><a class="lnk" href="#pro">Plan Pro</a><a class="navb main" data-lp="encabezado" href="/crear?origen=encabezado">Empezar<span class="hm"> gratis</span></a><button type="button" class="theme-t" id="temaBtn" aria-label="Cambiar entre modo claro y oscuro" title="Modo claro / oscuro"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></nav></header>
 
 <main>
 <section class="lhero">
@@ -169,7 +180,7 @@ e.preventDefault();var done=false,go=function(){if(!done){done=true;location.hre
     <p class="eyebrow">Gratis · sin registro · hecho para Colombia</p>
     <h1>La cuenta de cobro que <em>no te devuelven</em></h1>
     <p class="lead">Antes de que la envíes, revisamos lo que más hace que te la devuelvan: el NIT, las fechas, el periodo, los anexos y la firma. Descárgala gratis en PDF o Word, con el valor en letras automático, o mándala por WhatsApp.</p>
-    <div class="btns"><a class="cta" data-lp="hero" href="/crear?utm_source=landing&utm_medium=interno&utm_campaign=hero">Empezar gratis</a><a class="cta alt" href="#como">Ver cómo funciona</a></div>
+    <div class="btns"><a class="cta" data-lp="hero" href="/crear?origen=hero">Empezar gratis</a><a class="cta alt" href="#como">Ver cómo funciona</a></div>
     <ul class="trust"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Sin crear cuenta</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Tus datos se quedan en tu dispositivo</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Revisión antes de enviar</li></ul>
   </div>
   <div class="mock" aria-hidden="true">
@@ -181,19 +192,13 @@ e.preventDefault();var done=false,go=function(){if(!done){done=true;location.hre
       <p class="c"><b>Laura Gómez Pérez</b><br>C.C. 1.000.000.000</p>
       <div class="sum"><b>La suma de:</b> $ 2.200.000 (DOS MILLONES DOSCIENTOS MIL PESOS M/CTE)</div>
       <div class="ln" style="width:92%"></div><div class="ln" style="width:78%"></div><div class="ln" style="width:85%"></div>
-      <p style="margin-top:16px;font-family:'Brush Script MT',cursive;font-size:1.3rem;color:#172B35">Laura G.</p>
+      <svg class="firma" viewBox="0 0 140 44" width="120" height="38" fill="none" stroke="#172B35" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 31C12 19 16 7 20 9c4 2-4 21-6 25 6-2 12-4 18-3 4-7 8-9 10-5 1 4-4 7 0 6 4-2 6-8 8-6 1 4 2 6 6 3 2-5 6-7 7-2 1 4-3 6 1 4 4-3 6-7 8-5 1 4 2 6 6 3 2-4 6-7 8-3 1 4-4 7 1 4"/><path d="M104 16c-8-2-10 14-2 16 6 1 10-6 8-10-2 8-1 16-6 20-4 2-6-2-2-5"/><path d="M116 30l1 1"/><path d="M22 39c30-4 70-3 110-8"/></svg>
       <div class="ln" style="width:45%;background:#172B35;height:1px"></div>
     </div>
     <div class="badge b1"><i>✓</i>Revisada: todo en orden</div>
-    <div class="badge b2"><i>✓</i>NIT verificado</div>
+    <div class="badge b2"><i>!</i>NIT corregido: dígito -5</div>
     <div class="badge b3"><i>✓</i>Lista para radicar</div>
   </div>
-</section>
-
-<section class="blk" aria-labelledby="quien">
-  <h2 id="quien">Hecha para quienes cobran por su trabajo</h2>
-  <p class="sub2">Si eres persona natural y no estás obligada a facturar, cada mes necesitas una cuenta de cobro bien hecha para que te paguen sin devoluciones.</p>
-  <ul class="who"><li>Contratistas de entidades públicas</li><li>Diseñadores y creativos</li><li>Community managers</li><li>Docentes y tutores por horas</li><li>Consultores y asesores</li><li>Arrendadores</li><li>Transportadores</li><li>Vendedores por comisión</li></ul>
 </section>
 
 <section class="blk" id="como" aria-labelledby="como-h">
@@ -204,13 +209,13 @@ e.preventDefault();var done=false,go=function(){if(!done){done=true;location.hre
     <li><b>Llena, revisa y firma</b><span>Tus datos, los de quien te paga y el valor. Mientras escribes, la revisión te avisa lo que está mal antes de enviarla.</span></li>
     <li><b>Descarga, envía y sigue tu cobro</b><span>PDF o Word listos para radicar, o el PDF directo a WhatsApp. Luego marca si ya la radicaste o te pagaron. El próximo mes, «Siguiente número».</span></li>
   </ol>
-  <div class="btns" style="margin-top:20px"><a class="cta" data-lp="como_funciona" href="/crear?utm_source=landing&utm_medium=interno&utm_campaign=como_funciona">Hacer mi cuenta de cobro</a></div>
+  <div class="btns" style="margin-top:20px"><a class="cta" data-lp="como_funciona" href="/crear?origen=como_funciona">Hacer mi cuenta de cobro</a></div>
 </section>
 
 <section class="blk" aria-labelledby="tipos-h">
   <h2 id="tipos-h">9 tipos de cuenta de cobro</h2>
-  <p class="sub2">Toca el tuyo y empiezas con un ejemplo de ese tipo ya llenado.</p>
-  <ul class="tipos"><li><a data-lp="tipo" data-tipo="entidad" href="/crear?tipo=entidad&utm_source=landing&utm_medium=interno&utm_campaign=tipos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12l2 2 4-4"/></svg><b>Para entidades, con declaración juramentada</b><span>ICBF, alcaldías, fundaciones y operadores.</span></a></li><li><a data-lp="tipo" data-tipo="servicios" href="/crear?tipo=servicios&utm_source=landing&utm_medium=interno&utm_campaign=tipos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v12H4z"/><path d="M9 7V5h6v2"/></svg><b>Honorarios y servicios</b><span>Asesorías, diseño, redes, consultoría.</span></a></li><li><a data-lp="tipo" data-tipo="estado" href="/crear?tipo=estado&utm_source=landing&utm_medium=interno&utm_campaign=tipos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg><b>Contratista de entidad pública</b><span>Con informe de actividades y planilla.</span></a></li><li><a data-lp="tipo" data-tipo="arriendo" href="/crear?tipo=arriendo&utm_source=landing&utm_medium=interno&utm_campaign=tipos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg><b>Arriendo</b><span>Canon mensual de casa, local u oficina.</span></a></li><li><a data-lp="tipo" data-tipo="transporte" href="/crear?tipo=transporte&utm_source=landing&utm_medium=interno&utm_campaign=tipos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg><b>Transporte o acarreo</b><span>Fletes, acarreos y viajes.</span></a></li><li><a data-lp="tipo" data-tipo="productos" href="/crear?tipo=productos&utm_source=landing&utm_medium=interno&utm_campaign=tipos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg><b>Venta de productos</b><span>Con cantidades y valor unitario.</span></a></li><li><a data-lp="tipo" data-tipo="horas" href="/crear?tipo=horas&utm_source=landing&utm_medium=interno&utm_campaign=tipos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><b>Clases o trabajo por horas</b><span>Clases, tutorías o turnos por hora.</span></a></li><li><a data-lp="tipo" data-tipo="comision" href="/crear?tipo=comision&utm_source=landing&utm_medium=interno&utm_campaign=tipos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L19 5"/><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="17" r="2.2"/></svg><b>Comisiones</b><span>Porcentaje sobre ventas o negocios.</span></a></li><li><a data-lp="tipo" data-tipo="anticipo" href="/crear?tipo=anticipo&utm_source=landing&utm_medium=interno&utm_campaign=tipos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h12"/><path d="M12 6l6 6-6 6"/><path d="M20 5v14"/></svg><b>Anticipo o saldo</b><span>Primer pago o saldo de un contrato.</span></a></li></ul>
+  <p class="sub2">Para contratistas del Estado, creativos, docentes por horas, consultores, arrendadores, transportadores y vendedores por comisión. Toca el tuyo y empiezas con un ejemplo ya llenado.</p>
+  <ul class="tipos"><li><a data-lp="tipo" data-tipo="entidad" href="/crear?tipo=entidad&origen=tipos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12l2 2 4-4"/></svg><b>Para entidades, con declaración juramentada</b><span>ICBF, alcaldías, fundaciones y operadores.</span></a></li><li><a data-lp="tipo" data-tipo="servicios" href="/crear?tipo=servicios&origen=tipos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v12H4z"/><path d="M9 7V5h6v2"/></svg><b>Honorarios y servicios</b><span>Asesorías, diseño, redes, consultoría.</span></a></li><li><a data-lp="tipo" data-tipo="estado" href="/crear?tipo=estado&origen=tipos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg><b>Contratista de entidad pública</b><span>Con informe de actividades y planilla.</span></a></li><li><a data-lp="tipo" data-tipo="arriendo" href="/crear?tipo=arriendo&origen=tipos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg><b>Arriendo</b><span>Canon mensual de casa, local u oficina.</span></a></li><li><a data-lp="tipo" data-tipo="transporte" href="/crear?tipo=transporte&origen=tipos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg><b>Transporte o acarreo</b><span>Fletes, acarreos y viajes.</span></a></li><li><a data-lp="tipo" data-tipo="productos" href="/crear?tipo=productos&origen=tipos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg><b>Venta de productos</b><span>Con cantidades y valor unitario.</span></a></li><li><a data-lp="tipo" data-tipo="horas" href="/crear?tipo=horas&origen=tipos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><b>Clases o trabajo por horas</b><span>Clases, tutorías o turnos por hora.</span></a></li><li><a data-lp="tipo" data-tipo="comision" href="/crear?tipo=comision&origen=tipos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L19 5"/><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="17" r="2.2"/></svg><b>Comisiones</b><span>Porcentaje sobre ventas o negocios.</span></a></li><li><a data-lp="tipo" data-tipo="anticipo" href="/crear?tipo=anticipo&origen=tipos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h12"/><path d="M12 6l6 6-6 6"/><path d="M20 5v14"/></svg><b>Anticipo o saldo</b><span>Primer pago o saldo de un contrato.</span></a></li></ul>
   <p class="sub" style="margin-top:14px">¿Quieres ver ejemplos antes? <a href="/modelos" data-nav="modelos" style="color:var(--accent)">Mira los modelos de cuenta de cobro</a>.</p>
 </section>
 
@@ -221,22 +226,24 @@ e.preventDefault();var done=false,go=function(){if(!done){done=true;location.hre
     <div class="no"><h3>Lo que más la devuelve</h3><ul><li>Nombre incompleto o distinto al del contrato.</li><li>NIT con el dígito de verificación equivocado.</li><li>Fecha futura, vieja o en fin de semana.</li><li>Periodo que no cuadra o «pago 12 de 10».</li><li>Sin informe, sin planilla o sin firma.</li></ul></div>
     <div class="si"><h3>La revisión de Cuenta Lista</h3><ul><li>Te avisa en vivo, antes de descargar.</li><li>Calcula el dígito de verificación correcto del NIT.</li><li>Cruza el periodo con la fecha de la cuenta.</li><li>Te lleva al campo con «Corregir».</li><li>Valor en letras exacto, siempre.</li></ul></div>
   </div>
-  <div class="btns" style="margin-top:20px"><a class="cta" data-lp="revision" href="/crear?utm_source=landing&utm_medium=interno&utm_campaign=revision">Revisar mi cuenta de cobro</a></div>
+  <div class="btns" style="margin-top:20px"><a class="cta" data-lp="revision" href="/crear?origen=revision">Revisar mi cuenta de cobro</a></div>
 </section>
 
 <section class="blk" aria-labelledby="inc-h">
   <h2 id="inc-h">Todo lo que incluye, gratis</h2>
-  <div class="feats2" style="margin-top:18px">
+  <div class="inc3">
+    <div><b>Revisión antes de enviar</b><span>NIT, fechas, periodo, anexos y firma, antes de que la radiques.</span></div>
+    <div><b>Fecha de pago de la PILA</b><span>Te dice hasta qué día pagar según los dos últimos dígitos de tu cédula.</span></div>
+    <div><b>Cuánto te queda</b><span>Descuenta seguridad social y retención estimada, y te dice lo que te queda libre.</span></div>
+  </div>
+  <div class="feats2 mini">
     <div><b>Valor en letras</b><span>Se escribe solo, en mayúsculas y con «pesos M/CTE».</span></div>
-    <div><b>Anexos según el tipo</b><span>RUT, planilla, certificación bancaria e informe de actividades.</span></div>
+    <div><b>Anexos según el tipo</b><span>Te dice qué soportes pide cada cobro: RUT, planilla, certificación bancaria.</span></div>
     <div><b>Tu firma</b><span>Dibújala con el dedo o sube una foto; queda en el PDF.</span></div>
     <div><b>PDF, Word y WhatsApp</b><span>Descarga el formato que te piden o envía el PDF al chat.</span></div>
-    <div><b>Cuánto te queda</b><span>Descuenta seguridad social y retención estimada, y te dice lo que te queda libre.</span></div>
     <div><b>Persona natural o empresa</b><span>Ajusta los textos y te avisa cuándo debes facturar.</span></div>
-    <div><b>Revisión antes de enviar</b><span>NIT, fechas, periodo, anexos y firma, antes de que la radiques.</span></div>
-    <div><b>Paquete para radicar</b><span>Cuenta, informe de actividades y lista de soportes en el mismo PDF.</span></div>
-    <div><b>Seguimiento del cobro</b><span>Marca cada cuenta como radicada, devuelta o pagada, y ve cuánto te deben.</span></div>
-    <div><b>Fecha de pago de la PILA</b><span>Te dice hasta qué día pagar según tu cédula.</span></div>
+    <div><b>Cuenta e informe juntos</b><span>Genera la cuenta y el informe de actividades en el mismo PDF, con fotos de evidencia y la lista de soportes por adjuntar.</span></div>
+    <div><b>Seguimiento del cobro</b><span>Marca cada cuenta como radicada, devuelta o pagada. Se guarda solo en tu navegador.</span></div>
   </div>
 </section>
 
@@ -259,10 +266,10 @@ e.preventDefault();var done=false,go=function(){if(!done){done=true;location.hre
 <section class="blk final">
   <h2>Cobra fácil. Trabaja tranquilo.</h2>
   <p>Tu próxima cuenta de cobro, lista en minutos.</p>
-  <a class="cta" data-lp="final" href="/crear?utm_source=landing&utm_medium=interno&utm_campaign=final">Empezar gratis</a>
+  <a class="cta" data-lp="final" href="/crear?origen=final">Empezar gratis</a>
 </section>
 </main>
-<div class="lmodal" id="lpModal" hidden data-clarity-mask="true"><div class="lbox" role="dialog" aria-modal="true" aria-labelledby="lpmT"><button type="button" class="lx" id="lpX" aria-label="Cerrar">✕</button><span class="tag">Cuenta Lista Pro</span><h3 id="lpmT">Reserva tu 50 % de descuento</h3><p class="msub">Registra tu correo: serás de los primeros en usar Pro cuando salga y tendrás 50 % de descuento.</p><form id="lpForm" novalidate><label class="fld">Tu correo<input type="email" id="lpEmail" autocomplete="email" placeholder="nombre@correo.com"></label><label class="fld">¿A qué te dedicas? (opcional)<input type="text" id="lpOficio"></label><fieldset><legend>¿Qué te gustaría usar? (opcional)</legend><div class="chks" id="lpF"><label class="chk"><input type="checkbox" value="marca"><span>Tu logo, sin la marca</span></label><label class="chk"><input type="checkbox" value="nube"><span>Clientes e historial en la nube</span></label><label class="chk"><input type="checkbox" value="estado_pagos"><span>Cuánto te deben</span></label><label class="chk"><input type="checkbox" value="recordatorios"><span>Recordatorios de cobro</span></label><label class="chk"><input type="checkbox" value="unir_pdf"><span>Paquete de radicación</span></label><label class="chk"><input type="checkbox" value="cotizaciones"><span>Cotizaciones</span></label><label class="chk"><input type="checkbox" value="plantillas"><span>Contratos y paz y salvo</span></label><label class="chk"><input type="checkbox" value="resumen_anual"><span>Resumen anual de lo cobrado</span></label></div></fieldset><label class="chk ok"><input type="checkbox" id="lpOk"><span>Acepto que me escriban a este correo sobre el lanzamiento de Cuenta Lista Pro y el tratamiento de mis datos según la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span></label><button type="submit" class="cta" style="width:100%;border:0;cursor:pointer;font:inherit;font-weight:600">Reservar mi 50 % de descuento</button><p class="mmsg" id="lpMsg" role="status" hidden></p></form><div id="lpDone" hidden><p class="done">Listo. Te avisaremos primero cuando lancemos Pro y tendrás 50 % de descuento.</p><a class="cta" data-lp="pro_registrado" href="/crear?utm_source=landing&utm_medium=interno&utm_campaign=pro_registrado" style="width:100%">Hacer mi cuenta de cobro gratis</a></div></div></div>
+<div class="lmodal" id="lpModal" hidden data-clarity-mask="true"><div class="lbox" role="dialog" aria-modal="true" aria-labelledby="lpmT"><button type="button" class="lx" id="lpX" aria-label="Cerrar">✕</button><span class="tag">Cuenta Lista Pro</span><h3 id="lpmT">Reserva tu 50 % de descuento</h3><p class="msub">Registra tu correo: serás de los primeros en usar Pro cuando salga y tendrás 50 % de descuento.</p><form id="lpForm" novalidate><label class="fld">Tu correo<input type="email" id="lpEmail" autocomplete="email" placeholder="nombre@correo.com"></label><label class="fld">¿A qué te dedicas? (opcional)<input type="text" id="lpOficio"></label><fieldset><legend>¿Qué te gustaría usar? (opcional)</legend><div class="chks" id="lpF"><label class="chk"><input type="checkbox" value="marca"><span>Tu logo, sin la marca</span></label><label class="chk"><input type="checkbox" value="nube"><span>Clientes e historial en la nube</span></label><label class="chk"><input type="checkbox" value="estado_pagos"><span>Sincronizar cobros en todos tus dispositivos</span></label><label class="chk"><input type="checkbox" value="recordatorios"><span>Recordatorios de cobro</span></label><label class="chk"><input type="checkbox" value="unir_pdf"><span>Unir RUT y planilla PILA en un solo PDF</span></label><label class="chk"><input type="checkbox" value="informe_ia"><span>Informe de actividades con IA</span></label><label class="chk"><input type="checkbox" value="cotizaciones"><span>Cotizaciones</span></label><label class="chk"><input type="checkbox" value="plantillas"><span>Contratos y paz y salvo</span></label><label class="chk"><input type="checkbox" value="resumen_anual"><span>Resumen anual de lo cobrado</span></label></div></fieldset><label class="chk ok"><input type="checkbox" id="lpOk"><span>Acepto que me escriban a este correo sobre el lanzamiento de Cuenta Lista Pro y el tratamiento de mis datos según la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span></label><button type="submit" class="cta" style="width:100%;border:0;cursor:pointer;font:inherit;font-weight:600">Reservar mi 50 % de descuento</button><p class="mmsg" id="lpMsg" role="status" hidden></p></form><div id="lpDone" hidden><p class="done">Listo. Te avisaremos primero cuando lancemos Pro y tendrás 50 % de descuento.</p><a class="cta" data-lp="pro_registrado" href="/crear?origen=pro_registrado" style="width:100%">Hacer mi cuenta de cobro gratis</a></div></div></div>
 <footer><p style="margin:0 0 6px">Cuenta Lista genera un documento de cobro. No es una factura electrónica ni reemplaza la asesoría de un contador.</p>
 <p style="margin:0"><a href="/crear">Crear cuenta de cobro</a> · <a href="/modelos">Modelos</a> · <a href="/numeros-a-letras">Números a letras</a> · <a href="/privacidad">Privacidad</a> · <a href="/terminos">Términos</a></p></footer>
 </div>
@@ -285,19 +292,22 @@ $('lpForm').addEventListener('submit',function(e){e.preventDefault();
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg('Escribe un correo válido, por ejemplo nombre@correo.com.');$('lpEmail').focus();return;}
  if(!$('lpOk').checked){msg('Marca la casilla para autorizar que te escribamos.');$('lpOk').focus();return;}
  var fs=[].slice.call(document.querySelectorAll('#lpF input:checked')).map(function(i){return i.value;});
+ var btn=$('lpForm').querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Guardando...';
  ev('lista_pro_intento',{funcion:'landing'});
  var fd=new FormData();fd.append('email',email);fd.append('oficio',$('lpOficio').value.trim());fd.append('funcion','landing');fd.append('otras_funciones',fs.join(', '));fd.append('origen','landing');fd.append('fecha',new Date().toISOString());
  fetch(END,{method:'POST',body:fd,headers:{Accept:'application/json'}}).then(function(r){if(!r.ok)throw 0;
   ev('lista_pro_registro',{funcion:'landing',otras:fs.length});fs.forEach(function(f){ev('pro_funcion_click',{funcion:f,origen:'landing'});});
   reg={email:email,funciones:fs};try{localStorage.setItem(KEY,JSON.stringify(reg));}catch(e){}
   $('lpForm').hidden=true;$('lpDone').hidden=false;$('proYa').hidden=false;
- }).catch(function(){msg('No pudimos guardar tu correo. Revisa tu conexión e inténtalo de nuevo.');});
+ }).catch(function(){btn.disabled=false;btn.textContent='Reservar mi 50 % de descuento';msg('No pudimos guardar tu correo. Revisa tu conexión e inténtalo de nuevo.');});
 });
 if(location.hash==='#reservar')open();
 })();</script>
-<script>document.addEventListener('click',function(e){var a=e.target.closest('a[data-lp]');if(!a||!window.gtag||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;
-var p={ubicacion:a.dataset.lp};if(a.dataset.tipo)p.tipo=a.dataset.tipo;e.preventDefault();var done=false,go=function(){if(!done){done=true;location.href=a.href;}};
-p.transport_type='beacon';p.event_callback=go;gtag('event','clic_empezar',p);setTimeout(go,700);});
+<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-lp],a[data-cta],a[data-nav]');if(!a||!window.gtag)return;var n,p;
+if(a.dataset.lp){n='clic_empezar';p={ubicacion:a.dataset.lp};if(a.dataset.tipo)p.tipo=a.dataset.tipo;}
+else if(a.dataset.cta){n='clic_crear_desde_modelo';p={tipo:a.dataset.cta,pagina:location.pathname};}
+else{n='nav_click';p={destino:a.dataset.nav,origen:location.pathname};}
+p.transport_type='beacon';gtag('event',n,p);});
 document.querySelectorAll('details').forEach(function(d){d.addEventListener('toggle',function(){if(d.open&&window.gtag)gtag('event','faq_abierta',{pregunta:d.querySelector('summary').textContent.slice(0,90)});});});</script>
 <script>(function(){var b=document.getElementById('temaBtn');if(!b)return;b.addEventListener('click',function(){var r=document.documentElement,cur=r.dataset.theme||'light',n=cur==='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('cl.tema',n)}catch(e){}var m=document.querySelector('meta[name=theme-color]');if(m)m.content=n==='dark'?'#0E1A20':'#087F5B';if(window.gtag)gtag('event','tema_cambiado',{tema:n,pagina:location.pathname});});})();</script>
 </body>
